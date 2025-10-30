@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Working Leaflet OSM Map</title>
+
+  <!-- ✅ Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    /* Make sure map is visible */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    #map {
+      height: 100vh; /* full viewport height */
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- ✅ Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Initialize map
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+
+    // ✅ Working OSM tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href=\"https://www.openstreetmap.org/\">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // ✅ Add markers with popups
+    const markers = [
+      { name: "Gateway of India", coords: [18.922, 72.8347], info: "Historic monument in Mumbai." },
+      { name: "Red Fort", coords: [28.6562, 77.2410], info: "Historic fort in Delhi." },
+      { name: "Charminar", coords: [17.3616, 78.4747], info: "Famous landmark in Hyderabad." }
+    ];
+
+    markers.forEach(m => {
+      L.marker(m.coords)
+        .addTo(map)
+        .bindPopup(`<b>${m.name}</b><br>${m.info}`);
+    });
+
+    // ✅ Click anywhere to get coordinates
+    map.on('click', e => {
+      L.popup()
+        .setLatLng(e.latlng)
+        .setContent(`Latitude: ${e.latlng.lat.toFixed(4)}<br>Longitude: ${e.latlng.lng.toFixed(4)}`)
+        .openOn(map);
+    });
+
+    console.log("✅ Map loaded successfully!");
+  </script>
+
+</body>
+</html>

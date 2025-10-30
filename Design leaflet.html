@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaflet Map with Buttons & Dropdown Layers</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+
+    /* Custom UI container */
+    .map-controls {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      font-family: Arial, sans-serif;
+    }
+
+    .map-controls button,
+    .map-controls select {
+      display: block;
+      margin: 5px 0;
+      width: 160px;
+      padding: 6px;
+      font-size: 14px;
+      border-radius: 4px;
+      border: 1px solid #888;
+      cursor: pointer;
+    }
+
+    .map-controls button:hover {
+      background-color: #eee;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- Custom Controls -->
+  <div class="map-controls">
+    <h4 style="margin:0 0 8px;">Base Map Controls</h4>
+    <button id="osmBtn">OpenStreetMap</button>
+    <button id="satBtn">Satellite</button>
+    <button id="topoBtn">Topographic</button>
+    <hr>
+    <label for="layerSelect"><b>Select Base Map:</b></label>
+    <select id="layerSelect">
+      <option value="osm">OpenStreetMap</option>
+      <option value="satellite">Satellite (ESRI)</option>
+      <option value="topo">Topographic</option>
+    </select>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Initialize map
+    const map = L.map('map', { center: [20.5937, 78.9629], zoom: 5 });
+
+    // Base layers
+    const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map); // default
+
+    const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles © Esri'
+    });
+
+    const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: '&copy; OpenTopoMap contributors'
+    });
+
+    // Function to switch base layers
+    function setBaseLayer(layer) {
+      map.eachLayer(l => map.removeLayer(l)); // remove all
+      layer.addTo(map);
+      markers.addTo(map); // re-add markers
+    }
+
+    // Buttons
+    document.getElementById("osmBtn").onclick = () => setBaseLayer(osm);
+    document.getElementById("satBtn").onclick = () => setBaseLayer(satellite);
+    document.getElementById("topoBtn").onclick = () => setBaseLayer(topo);
+
+    // Dropdown
+    document.getElementById("layerSelect").onchange = function() {
+      const value = this.value;
+      if (value === "osm") setBaseLayer(osm);
+      else if (value === "satellite") setBaseLayer(satellite);
+      else if (value === "topo") setBaseLayer(topo);
+    };
+
+    // Sample markers with popups
+    const markers = L.layerGroup([
+      L.marker([18.922, 72.8347]).bindPopup("<b>Gateway of India</b><br>Mumbai"),
+      L.marker([28.6562, 77.2410]).bindPopup("<b>Red Fort</b><br>Delhi"),
+      L.marker([17.3616, 78.4747]).bindPopup("<b>Charminar</b><br>Hyderabad")
+    ]).addTo(map);
+
+    // Add click event to show lat/lng
+    map.on('click', e => {
+      L.popup()
+        .setLatLng(e.latlng)
+        .setContent(`Lat: ${e.latlng.lat.toFixed(4)}, Lng: ${e.latlng.lng.toFixed(4)}`)
+        .openOn(map);
+    });
+  </script>
+</body>
+</html>
